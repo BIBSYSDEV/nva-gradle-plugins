@@ -13,6 +13,10 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Fetches every branch, so the check below can read origin/main
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Verify release tag matches project version
         env:
@@ -21,6 +25,16 @@ jobs:
           projectVersion="$(sed -n 's/^version *= *"\([^"]*\)".*/\1/p' build.gradle.kts)"
           if [ "$TAG_NAME" != "v$projectVersion" ]; then
             echo "Release tag '$TAG_NAME' does not match project version 'v$projectVersion' in build.gradle.kts"
+            exit 1
+          fi
+
+      # Catches a tag on the wrong commit by mistake. This file comes from the tagged commit, so it cannot stop one on purpose.
+      - name: Verify the tagged commit is on main
+        env:
+          TAG_NAME: ${{ github.event.release.tag_name }}
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "Release tag '$TAG_NAME' points at a commit that is not on main"
             exit 1
           fi
 
