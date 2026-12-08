@@ -3,9 +3,9 @@ description = "Publish to the local Maven repository as the version in build.gra
 run = "./gradlew publishToMavenLocal -PlocalBuild"
 
 [tasks."publish:release"]
-description = "Create a GitHub release for the version on main, which triggers publishing to Maven Central"
+description = "Create a GitHub release and tag for the version on main, once it is on Maven Central"
 depends = ["publish:versions"]
-confirm = "Release the version on main to Maven Central?"
+confirm = "Create the GitHub release for the version on main?"
 run = '''
 version_on_main="$(mise run --quiet publish:version-on-main)" || exit 1
 gh release create "v${version_on_main}" --title "v${version_on_main}" --generate-notes --target main

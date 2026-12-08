@@ -1,0 +1,18 @@
+name: Publish to Maven Central
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    uses: BIBSYSDEV/nva-github-workflows/.github/workflows/maven-central.yml@046a9bd3ac249faf539574ce2843986d9d9ba8ba # v2.0.2
+    secrets:
+      OSSRH_USERNAME: ${{ secrets.OSSRH_USERNAME }}
+      OSSRH_PASSWORD: ${{ secrets.OSSRH_PASSWORD }}
+      SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+      SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}

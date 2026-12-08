@@ -202,23 +202,15 @@ nexusPublishing {
         sonatype {
             nexusUrl.set(uri("https://ossrh-staging-api.central.sonatype.com/service/local/"))
             snapshotRepositoryUrl.set(uri("https://central.sonatype.com/repository/maven-snapshots/"))
-            username.set(
-                providers.environmentVariable("OSSRH_USERNAME").orElse(
-                    providers.gradleProperty("ossrh.username"),
-                ),
-            )
-            password.set(
-                providers.environmentVariable("OSSRH_PASSWORD").orElse(
-                    providers.gradleProperty("ossrh.password"),
-                ),
-            )
+            username.set(providers.gradleProperty("sonatypeUsername"))
+            password.set(providers.gradleProperty("sonatypePassword"))
         }
     }
 }
 
 signing {
-    val signingKey = providers.environmentVariable("SIGNING_KEY").orNull
-    val signingPassword = providers.environmentVariable("SIGNING_PASSWORD").orNull
+    val signingKey = providers.gradleProperty("signingKey").orNull
+    val signingPassword = providers.gradleProperty("signingPassword").orNull
 
     // Only require signing when a GPG key is available (CI)
     isRequired = signingKey != null
