@@ -10,14 +10,10 @@
 4. The publish job signs and publishes to Maven Central.
    Only this job gets the secrets, and it runs no tests or formatters and uses no cache.
 5. Artifacts appear on Maven Central within ~10-30 minutes
-6. Create a GitHub release for the version, which also tags `main`:
-   ```bash
-   gh release create v1.0.1 --title v1.0.1 --generate-notes --target main
-   ```
+6. The release job then tags the commit `v<version>` and creates a GitHub release with generated notes.
+   If it fails after the publish, re-run the failed job or create the release by hand, since later pushes skip it.
 
-If you use [mise](https://mise.jdx.dev), `mise run publish:release` does step 6 for you.
-It shows the latest release and the `version` in `build.gradle.kts` on main, then creates the release for that version once you confirm.
-`mise run publish:versions` shows the same two versions on its own.
+If you use [mise](https://mise.jdx.dev), `mise run publish:versions` shows the latest release and the `version` in `build.gradle.kts` on main.
 
 ## Testing locally
 
