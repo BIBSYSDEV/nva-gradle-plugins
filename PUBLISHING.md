@@ -2,21 +2,18 @@
 
 ## Publishing a release
 
-1. Update `version` in `build.gradle.kts`
-2. Commit and push to main
-3. Create a GitHub release with a tag matching that version:
-   ```bash
-   gh release create v1.0.1 --title v1.0.1 --generate-notes --target main
-   ```
-4. The `publish.yml` workflow checks that the tag matches `version`, then builds and tests in one job.
-   When that passes, a separate job signs and publishes to Maven Central.
-   Only the second job has access to the secrets, and it runs no tests or formatters.
+1. Update `version` in `build.gradle.kts` in a pull request, and merge it.
+2. Every push to `main` starts the `maven-central.yml` workflow, which calls the shared [publish workflow](https://github.com/BIBSYSDEV/nva-github-workflows#publishing-to-maven-central).
+   It stops here when the version is already on Maven Central, so only a new version goes on.
+3. The publish job waits for approval in the environment `maven-central`.
+   Someone in [nva-backend](https://github.com/orgs/BIBSYSDEV/teams/nva-backend) other than the person who merged approves it under "Review deployments" in the workflow run.
+4. The publish job signs and publishes to Maven Central.
+   Only this job gets the secrets, and it runs no tests or formatters and uses no cache.
 5. Artifacts appear on Maven Central within ~10-30 minutes
-6. Optional: Edit the generated release notes on GitHub
+6. The release job then tags the commit `v<version>` and creates a GitHub release with generated notes.
+   If it fails after the publish, re-run the failed job or create the release by hand, since later pushes skip it.
 
-If you use [mise](https://mise.jdx.dev), `mise run publish:release` does step 3 for you.
-It shows the latest release and the `version` in `build.gradle.kts` on main, then creates the release for that version once you confirm.
-`mise run publish:versions` shows the same two versions on its own.
+If you use [mise](https://mise.jdx.dev), `mise run publish:versions` shows the latest release and the `version` in `build.gradle.kts` on main.
 
 ## Testing locally
 
@@ -53,9 +50,11 @@ If the consuming project has a `build-logic` module, also add `mavenLocal()` to 
 
 Remember to remove `mavenLocal()` before committing.
 
-## GitHub repository secrets
+## Publishing secrets
 
-These are already configured. If they need to be rotated:
+The GitHub environment `maven-central` in this repository holds four secrets.
+[nva-commons](https://github.com/BIBSYSDEV/nva-commons) and [nva-language-java](https://github.com/BIBSYSDEV/nva-language-java) each have their own environment with a copy of the same values.
+To rotate them, paste the new values into all three repositories.
 
 | Secret             | Description                               |
 | ------------------ | ----------------------------------------- |
